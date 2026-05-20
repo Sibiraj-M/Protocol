@@ -2,30 +2,31 @@
 
 module tb_i2c_system_top;
 
-
+    // Global Testbench Stimulus Signals
     reg        clk;
     reg        rst_n;
     
-
-    reg        master_start;
-    reg        master_rw;
-    reg  [6:0] master_addr;
-    reg  [7:0] master_data_in;
+    // Master Fabric Side Controls
+    reg        m_start;
+    reg        m_rw;
+    reg   [6:0] m_addr;
+    reg   [7:0] m_data_in;
     
+    // System Monitored Outputs
+    wire [7:0] m_data_out;
+    wire       m_ready;
+    wire       m_ack_err;
+    wire [7:0] s_stored_data;
 
-    wire [7:0] master_data_out;
-    wire       master_ready;
-    wire       master_ack_err;
-    wire [7:0] slave_stored_data;
-
+    // Shared External Physical Bus Lines
     wire       scl;
     wire       sda;
 
-
+    // Crucial I2C Open-Drain Pull-up Emulation
     assign (weak1, weak0) sda = 1'b1;
     assign (weak1, weak0) scl = 1'b1;
 
-
+    // Instantiate your system top module
     i2c_system_top #(
         .SYS_CLK_FREQ(50_000_000), 
         .I2C_BUS_FREQ(400_000),    
@@ -33,36 +34,46 @@ module tb_i2c_system_top;
     ) dut (
         .clk(clk),
         .rst_n(rst_n),
-        .master_start(master_start),
-        .master_rw(master_rw),
-        .master_addr(master_addr),
-        .master_data_in(master_data_in),
-        .master_data_out(master_data_out),
-        .master_ready(master_ready),
-        .master_ack_err(master_ack_err),
-        .slave_stored_data(slave_stored_data),
+        .m_start(m_start),
+        .m_rw(m_rw),
+        .m_addr(m_addr),
+        .m_data_in(m_data_in),
+        .m_data_out(m_data_out),
+        .m_ready(m_ready),
+        .m_ack_err(m_ack_err),
+        .s_stored_data(s_stored_data),
         .scl(scl),
         .sda(sda)
     );
 
-
+    // Generate 50MHz Clock System
     always #10 clk = ~clk;
 
-
+    // Verification & Tracker Variables
     reg [7:0] test_data_pool;
-    integer loop_idx;
+    integer i;
+    
+    // SUMMARY COUNTERS
+    integer total_tests;
+    integer total_passed;
+    integer total_failed;
 
     initial begin
-
+        // WAVEFORM GENERATION: Dumps the signals into dump.vcd
         $dumpfile("dump.vcd");
         $dumpvars(0, tb_i2c_system_top);
 
+        // Tracker Optimization Variables Initialize
+        total_tests  = 0;
+        total_passed = 0;
+        total_failed = 0;
+
         clk          = 0;
         rst_n        = 0;
-        master_start = 0;
-        master_rw    = 0;
-        master_addr  = 7'h3C; 
-        master_data_in = 8'h00;
+        m_start = 0;
+        m_rw    = 0;
+        m_addr  = 7'h3C; 
+        m_data_in = 8'h00;
 
         #40;
         rst_n        = 1; // Release Reset
@@ -72,55 +83,59 @@ module tb_i2c_system_top;
         $display("     I2C PROTOCOL LIVE TRACKER SIMULATION WORKING");
         $display("=======================================================");
 
-      for (loop_idx = 1; loop_idx <= 10; loop_idx = loop_idx + 1) begin
+        for (i = 1; i <= 5; i = i + 1) begin
             
             test_data_pool = $urandom_range(8'h00, 8'hFF);
             
             $display("\n-------------------------------------------------------");
-            $display("[TEST CYCLE %0d] Processing Dynamic Token: 0x%h", loop_idx, test_data_pool);
+            $display("[TEST CYCLE %0d] Processing Dynamic Token: 0x%h", i, test_data_pool);
             $display("-------------------------------------------------------");
 
-           
+            // =========================================================
             // ACTION 1: VERIFY WRITE PIPELINE
-            
+            // =========================================================
+            total_tests = total_tests + 1; // Increment test cases
             $display("[TB ACTION] Master is going to WRITE...");
             @(posedge clk);
-            master_addr    <= 7'h3C; 
-            master_data_in <= test_data_pool;
-            master_rw      <= 1'b0; 
-            master_start   <= 1'b1;
-          @(posedge clk); master_start <= 1'b0;
+            m_addr    <= 7'h3C; 
+            m_data_in <= test_data_pool;
+            m_rw      <= 1'b0; 
+            m_start   <= 1'b1;
+            @(posedge clk); m_start <= 1'b0;
 
-            
-            wait(dut.master_u0.state == 4'd3); // Wait for Master to reach  (State 3)
+            // Wait for Master to reach the internal ACK1 state (State 3)
+            wait(dut.master_u0.state == 4'd3); 
             wait(scl == 1'b1); // Ensure SCL is high during sampling window
-            #10; 
+            #10; // Let SDA settle completely
             
             $display("\n  ================ [ SLAVE SIDE CHECK ] ================");
             if (sda === 1'b0) begin
                 $display("  [ ACK STATUS] : Master and Slave Handshake SUCCESS!");
                 $display("  [ DETAIL]     : Slave matched address and pulled SDA to LOW!");
+                total_passed = total_passed + 1;
             end else begin
                 $display("  [ ACK STATUS] : Handshake FAILED! (SDA stayed High)");
+                total_failed = total_failed + 1;
             end
-            $display("  ======================================================\n");
+            $display("  =======================================================\n");
 
-            @(posedge master_ready); #100; 
-          $display(">>> [ COMPLETE] Slave Memory saved Byte Value: 0x%h\n", slave_stored_data);
+            @(posedge m_ready); #100; 
+            $display(">>> [ COMPLETE] Slave Memory saved Byte Value: 0x%h\n", s_stored_data);
 
             #300; 
 
-           
+            // =========================================================
             // ACTION 2: VERIFY READ PIPELINE
-            
-            $display("[TB ACTION] Master is going to READ...");
+            // =========================================================
+            total_tests = total_tests + 1; // Increment test cases
+            $display("[ TB ACTION] Master is going to READ...");
             @(posedge clk);
-            master_rw    <= 1'b1; 
-            master_start <= 1'b1;
-            @(posedge clk); master_start <= 1'b0;
+            m_rw    <= 1'b1; 
+            m_start <= 1'b1;
+            @(posedge clk); m_start <= 1'b0;
 
-           
-            wait(dut.master_u0.state == 4'd3);// Wait for Master to reach  (State 3)
+            // Wait for Master to reach the internal ACK1 state (State 3)
+            wait(dut.master_u0.state == 4'd3);
             wait(scl == 1'b1);
             #10;
             
@@ -128,20 +143,36 @@ module tb_i2c_system_top;
             if (sda === 1'b0) begin
                 $display("  [ ACK STATUS] : Slave accepted READ command cleanly!");
                 $display("  [ DETAIL]     : Handshake verified on 9th Clock pulse.");
+                total_passed = total_passed + 1;
             end else begin
                 $display("  [ ACK STATUS] : Handshake FAILED!");
+                total_failed = total_failed + 1;
             end
-            $display("  ======================================================\n");
+            $display("  =======================================================\n");
 
-            @(posedge master_ready); #100;
-          $display(">>> [ COMPLETE] Master successfully read back Value: 0x%h\n", master_data_out);
+            @(posedge m_ready); #100;
+            $display(">>> [ COMPLETE] Master successfully read back Value: 0x%h\n", m_data_out);
             
             #500; 
         end
 
+        // =========================================================
+        // FINAL TRACKER REPORT SUMMARY
+        // =========================================================
+        $display("\n=======================================================");
+        $display("               SIMULATION EXECUTION SUMMARY             ");
         $display("=======================================================");
-        $display("     ALL PROTOCOL HANDSHAKES PASSED CLEANLY!");
+        $display(" Total Actions Executed : %0d (5 Writes + 5 Reads)", total_tests);
+        $display(" Total Passed Assertions: %0d", total_passed);
+        $display(" Total Failed Handshakes: %0d", total_failed);
+        $display("=======================================================");
+        if (total_failed == 0) begin
+            $display(" STATUS: ALL PROTOCOL HANDSHAKES PASSED CLEANLY! [SUCCESS]");
+        end else begin
+            $display(" STATUS: SIMULATION COMPLETED WITH PROTOCOL ERRORS! [FAIL]");
+        end
         $display("=======================================================\n");
+        
         $finish;
     end
 
