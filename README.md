@@ -1,5 +1,7 @@
 # APB, UART and I²C in RTL
 
+[Sibiraj M · RTL & Verification Portfolio](https://github.com/Sibiraj-M/Protocol/blob/main/PORTFOLIO.md) · [LinkedIn](https://www.linkedin.com/in/sibirajmuhunthan/)
+
 Three small designs explore how data moves between hardware blocks. Start with the [APB waveform](01.APB/OUTPUT_WAVEFORM.png) to see the bus signals, or follow a byte through the [UART loopback](02.UART/UART_top.v).
 
 | Design | Test stimulus | What to inspect |
@@ -40,4 +42,4 @@ cp 03.I2c/{01.design,04.tb}.sv "$work/"
 
 The saved run reports successful handshakes and one optimization warning. The test covers the transactions shown in the log.
 
-[More verification examples](https://github.com/Sibiraj-M/SystemVerilog-Verification) · [LinkedIn](https://www.linkedin.com/in/sibirajmuhunthan/)
+[More verification examples](https://github.com/Sibiraj-M/SystemVerilog-Verification)
