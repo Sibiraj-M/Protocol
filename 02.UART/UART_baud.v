@@ -14,7 +14,7 @@ always @(posedge clk_b) begin
 		count_t<=0;
 		enb_tx<=0;
 	end
-	else if(count_t==clk_div_t-1) begin
+	else if({16'b0,count_t}==clk_div_t-1) begin
 		enb_tx<=1;
 		count_t<=0;
 	end
@@ -26,7 +26,7 @@ always @(posedge clk_b) begin
 end
 always @(posedge clk_b) begin
 	if(rst_b) begin count_r<=0; enb_rx<=0; end
-	else if(count_r==clk_div_r-1) begin
+	else if({16'b0,count_r}==clk_div_r-1) begin
 		count_r<=0;
 		enb_rx<=1;
 	end

@@ -86,7 +86,7 @@ module tb_i2c_system_top;
 
         for (i = 1; i <= 5; i = i + 1) begin
             
-            test_data_pool = $urandom_range(255, 0);
+            test_data_pool = 8'($urandom_range(255, 0));
             
             $display("\n-------------------------------------------------------");
             $display("[TEST CYCLE %0d] Processing Dynamic Token: 0x%h", i, test_data_pool);

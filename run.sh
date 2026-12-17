@@ -9,7 +9,7 @@ run() {
   local top=$1 dir="$work/$1"
   shift
   mkdir -p "$dir"
-  "$sim" --binary --timing --trace -Wno-fatal -j 2 --Mdir "$dir" --top-module "$top" "$@"
+  "$sim" --binary --timing --trace -j 2 --Mdir "$dir" --top-module "$top" "$@"
   (cd "$dir" && "./V$top" | tee result.log)
   grep -q '^PASS:' "$dir/result.log"
 }

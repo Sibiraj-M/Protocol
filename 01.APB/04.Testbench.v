@@ -41,20 +41,20 @@ module tb_Apb;
     
     
     // Write
-    apb_write(8'hAA, 32'hBBBB);
-    apb_write(8'hAB, 32'hCCCC);
-    apb_write(8'hAC, 32'h1111);
-    apb_write(8'hAD, 32'h2222);
-    apb_write(8'hAE, 32'h3333);
-    apb_write(8'hAF, 32'h4444);
+    apb_write(32'hAA, 32'hBBBB);
+    apb_write(32'hAB, 32'hCCCC);
+    apb_write(32'hAC, 32'h1111);
+    apb_write(32'hAD, 32'h2222);
+    apb_write(32'hAE, 32'h3333);
+    apb_write(32'hAF, 32'h4444);
     
     // Read
-    apb_read(8'hAA, 32'hBBBB);
-    apb_read(8'hAB, 32'hCCCC);
-    apb_read(8'hAC, 32'h1111);
-    apb_read(8'hAD, 32'h2222);
-    apb_read(8'hAE, 32'h3333);
-    apb_read(8'hAF, 32'h4444);
+    apb_read(32'hAA, 32'hBBBB);
+    apb_read(32'hAB, 32'hCCCC);
+    apb_read(32'hAC, 32'h1111);
+    apb_read(32'hAD, 32'h2222);
+    apb_read(32'hAE, 32'h3333);
+    apb_read(32'hAF, 32'h4444);
     $display("PASS: 6 APB readbacks");
     #30 $finish;
     end

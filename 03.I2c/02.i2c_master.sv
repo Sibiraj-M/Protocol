@@ -52,7 +52,7 @@ module i2c_master #(
   localparam CLK_DIV = SYS_CLK_FREQ / (I2C_BUS_FREQ * 4);
   reg [$clog2(CLK_DIV)-1:0] clk_cnt;
 
-  wire quarter_tick = (clk_cnt == CLK_DIV - 1);
+  wire quarter_tick = (32'(clk_cnt) == CLK_DIV - 1);
 
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n)                 clk_cnt <= 0;

@@ -40,7 +40,7 @@ module master #(parameter Data=32,Addr=32)(
   always @(*)begin
     case(state)
       
-      Idle:begin
+      default:begin
         paddr=0;
         pwrite=0;
         pwdata=0;

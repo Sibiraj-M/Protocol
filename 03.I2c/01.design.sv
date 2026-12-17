@@ -1,3 +1,4 @@
+`timescale 1ns/1ns
 `include "02.i2c_master.sv"
 `include "03.i2c_slave.sv"
 //`include "clk_divider.sv"
