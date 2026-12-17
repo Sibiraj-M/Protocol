@@ -18,6 +18,7 @@ module i2c_slave #(
   localparam S_TX_DATA   = 3'd5;
   localparam S_MATCH_ACK = 3'd6;
 
+  localparam S_HOLD_ACK = 3'd7;
   reg [2:0] state;
   reg [2:0] bit_cnt;
   reg [7:0] rx_shift;
@@ -167,9 +168,17 @@ module i2c_slave #(
                     sda_out     <= 1'b0;     // ACK the received data byte
                     sda_oe      <= 1'b1;
                     storage_reg <= rx_shift; // Commit byte to memory register
-                    state       <= S_IDLE;   // Transaction finished cleanly
+                    state       <= S_HOLD_ACK;
                   end
               end
+
+            // Keep SDA low through the ninth SCL high period.
+            S_HOLD_ACK: begin
+              if (scl_negedge) begin
+                sda_oe <= 1'b0;
+                state  <= S_IDLE;
+              end
+            end
 
             S_TX_DATA: 
               begin

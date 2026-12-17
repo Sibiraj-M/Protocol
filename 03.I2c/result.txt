@@ -1,0 +1,126 @@
+
+=======================================================
+     I2C PROTOCOL LIVE TRACKER SIMULATION WORKING
+=======================================================
+
+-------------------------------------------------------
+[TEST CYCLE 1] Processing Dynamic Token: 0x50
+-------------------------------------------------------
+[TB ACTION] Master is going to WRITE...
+
+  ================ [ SLAVE SIDE CHECK ] ================
+  [ ACK STATUS] : Master and Slave Handshake SUCCESS!
+  [ DETAIL]     : Slave matched address and pulled SDA to LOW!
+  =======================================================
+
+>>> [ COMPLETE] Slave Memory saved Byte Value: 0x50
+
+[ TB ACTION] Master is going to READ...
+
+  ================ [ SLAVE SIDE CHECK ] ================
+  [ ACK STATUS] : Slave accepted READ command cleanly!
+  [ DETAIL]     : Handshake verified on 9th Clock pulse.
+  =======================================================
+
+>>> [ COMPLETE] Master successfully read back Value: 0x50
+
+
+-------------------------------------------------------
+[TEST CYCLE 2] Processing Dynamic Token: 0x59
+-------------------------------------------------------
+[TB ACTION] Master is going to WRITE...
+
+  ================ [ SLAVE SIDE CHECK ] ================
+  [ ACK STATUS] : Master and Slave Handshake SUCCESS!
+  [ DETAIL]     : Slave matched address and pulled SDA to LOW!
+  =======================================================
+
+>>> [ COMPLETE] Slave Memory saved Byte Value: 0x59
+
+[ TB ACTION] Master is going to READ...
+
+  ================ [ SLAVE SIDE CHECK ] ================
+  [ ACK STATUS] : Slave accepted READ command cleanly!
+  [ DETAIL]     : Handshake verified on 9th Clock pulse.
+  =======================================================
+
+>>> [ COMPLETE] Master successfully read back Value: 0x59
+
+
+-------------------------------------------------------
+[TEST CYCLE 3] Processing Dynamic Token: 0x77
+-------------------------------------------------------
+[TB ACTION] Master is going to WRITE...
+
+  ================ [ SLAVE SIDE CHECK ] ================
+  [ ACK STATUS] : Master and Slave Handshake SUCCESS!
+  [ DETAIL]     : Slave matched address and pulled SDA to LOW!
+  =======================================================
+
+>>> [ COMPLETE] Slave Memory saved Byte Value: 0x77
+
+[ TB ACTION] Master is going to READ...
+
+  ================ [ SLAVE SIDE CHECK ] ================
+  [ ACK STATUS] : Slave accepted READ command cleanly!
+  [ DETAIL]     : Handshake verified on 9th Clock pulse.
+  =======================================================
+
+>>> [ COMPLETE] Master successfully read back Value: 0x77
+
+
+-------------------------------------------------------
+[TEST CYCLE 4] Processing Dynamic Token: 0x2d
+-------------------------------------------------------
+[TB ACTION] Master is going to WRITE...
+
+  ================ [ SLAVE SIDE CHECK ] ================
+  [ ACK STATUS] : Master and Slave Handshake SUCCESS!
+  [ DETAIL]     : Slave matched address and pulled SDA to LOW!
+  =======================================================
+
+>>> [ COMPLETE] Slave Memory saved Byte Value: 0x2d
+
+[ TB ACTION] Master is going to READ...
+
+  ================ [ SLAVE SIDE CHECK ] ================
+  [ ACK STATUS] : Slave accepted READ command cleanly!
+  [ DETAIL]     : Handshake verified on 9th Clock pulse.
+  =======================================================
+
+>>> [ COMPLETE] Master successfully read back Value: 0x2d
+
+
+-------------------------------------------------------
+[TEST CYCLE 5] Processing Dynamic Token: 0xf3
+-------------------------------------------------------
+[TB ACTION] Master is going to WRITE...
+
+  ================ [ SLAVE SIDE CHECK ] ================
+  [ ACK STATUS] : Master and Slave Handshake SUCCESS!
+  [ DETAIL]     : Slave matched address and pulled SDA to LOW!
+  =======================================================
+
+>>> [ COMPLETE] Slave Memory saved Byte Value: 0xf3
+
+[ TB ACTION] Master is going to READ...
+
+  ================ [ SLAVE SIDE CHECK ] ================
+  [ ACK STATUS] : Slave accepted READ command cleanly!
+  [ DETAIL]     : Handshake verified on 9th Clock pulse.
+  =======================================================
+
+>>> [ COMPLETE] Master successfully read back Value: 0xf3
+
+
+=======================================================
+               SIMULATION EXECUTION SUMMARY             
+=======================================================
+ Total Actions Executed : 10 (5 Writes + 5 Reads)
+ Total Passed Assertions: 10
+ Total Failed Handshakes: 0
+=======================================================
+ STATUS: ALL PROTOCOL HANDSHAKES PASSED CLEANLY! [SUCCESS]
+=======================================================
+
+PASS: 5 I2C write/read pairs

@@ -1,4 +1,5 @@
 module uart_tb();
+    initial #10000000 $fatal(1, "UART timeout");
 	reg clk_tb,rst_tb,wr_en_tb,rdy_clr_tb;
 	reg [7:0] data_in;
 	wire rdy,busy;
@@ -9,7 +10,7 @@ module uart_tb();
 		$dumpvars(0,uart_tb);
 	end
 	initial begin
-		{clk_tb,rst_tb,data_in,rdy_clr_tb}=0;
+		{wr_en_tb,clk_tb,rst_tb,data_in,rdy_clr_tb}=0;
 	end
 	always #5 clk_tb=~clk_tb;
 	task send_byte(input [7:0] din);
@@ -37,15 +38,18 @@ module uart_tb();
 		send_byte(8'h41);
 		wait(!busy);
 		wait(rdy);
+		if (data_out !== data_in) $fatal(1, "Expected %h, got %h",data_in,data_out);
 		$display("received data is %h",data_out);
 		clear_rdy;
 
 		send_byte(8'h55);
 		wait(!busy);
 		wait(rdy);
+		if (data_out !== data_in) $fatal(1, "Expected %h, got %h",data_in,data_out);
 		$display("received data is %h",data_out);
 		clear_rdy;
 
-		#400 $finish;
+		$display("PASS: 2 UART loopbacks");
+        #400 $finish;
 	end
 	endmodule

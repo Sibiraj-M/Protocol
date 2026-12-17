@@ -4,16 +4,18 @@ module transmitter(
 	output reg tx,
 	output tx_busy
 );
-always @(posedge clk_t) begin 
-	if(rst_t) tx<=1'b1;
-end
 parameter idle=2'b00,start=2'b01,dataa=2'b10,stop=2'b11;
 reg [7:0] data=8'h0;
 reg [2:0] count=3'h0;
 reg [1:0] state=idle;
 
 always @(posedge clk_t) begin
-	case(state)
+	if (rst_t) begin
+        tx <= 1'b1;
+        data <= 0;
+        count <= 0;
+        state <= idle;
+    end else case(state)
 		idle:begin
 			if(wr_en) begin
 				state<=start;

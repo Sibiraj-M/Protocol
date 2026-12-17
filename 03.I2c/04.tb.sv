@@ -1,6 +1,7 @@
 `timescale 1ns/1ns
 
 module tb_i2c_system_top;
+    initial #2000000 $fatal(1, "I2C timeout");
 
     // Global Testbench Stimulus Signals
     reg        clk;
@@ -34,14 +35,14 @@ module tb_i2c_system_top;
     ) dut (
         .clk(clk),
         .rst_n(rst_n),
-        .m_start(m_start),
-        .m_rw(m_rw),
-        .m_addr(m_addr),
-        .m_data_in(m_data_in),
-        .m_data_out(m_data_out),
-        .m_ready(m_ready),
-        .m_ack_err(m_ack_err),
-        .s_stored_data(s_stored_data),
+        .master_start(m_start),
+        .master_rw(m_rw),
+        .master_addr(m_addr),
+        .master_data_in(m_data_in),
+        .master_data_out(m_data_out),
+        .master_ready(m_ready),
+        .master_ack_err(m_ack_err),
+        .slave_stored_data(s_stored_data),
         .scl(scl),
         .sda(sda)
     );
@@ -85,7 +86,7 @@ module tb_i2c_system_top;
 
         for (i = 1; i <= 5; i = i + 1) begin
             
-            test_data_pool = $urandom_range(8'h00, 8'hFF);
+            test_data_pool = $urandom_range(255, 0);
             
             $display("\n-------------------------------------------------------");
             $display("[TEST CYCLE %0d] Processing Dynamic Token: 0x%h", i, test_data_pool);
@@ -96,12 +97,12 @@ module tb_i2c_system_top;
             // =========================================================
             total_tests = total_tests + 1; // Increment test cases
             $display("[TB ACTION] Master is going to WRITE...");
-            @(posedge clk);
-            m_addr    <= 7'h3C; 
-            m_data_in <= test_data_pool;
-            m_rw      <= 1'b0; 
-            m_start   <= 1'b1;
-            @(posedge clk); m_start <= 1'b0;
+            @(negedge clk);
+            m_addr    = 7'h3C; 
+            m_data_in = test_data_pool;
+            m_rw      = 1'b0; 
+            m_start   = 1'b1;
+            @(negedge clk); m_start = 1'b0;
 
             // Wait for Master to reach the internal ACK1 state (State 3)
             wait(dut.master_u0.state == 4'd3); 
@@ -120,6 +121,7 @@ module tb_i2c_system_top;
             $display("  =======================================================\n");
 
             @(posedge m_ready); #100; 
+            if (m_ack_err !== 0 || s_stored_data !== test_data_pool) $fatal(1, "I2C write mismatch: expected %h, got %h", test_data_pool, s_stored_data);
             $display(">>> [ COMPLETE] Slave Memory saved Byte Value: 0x%h\n", s_stored_data);
 
             #300; 
@@ -129,10 +131,10 @@ module tb_i2c_system_top;
             // =========================================================
             total_tests = total_tests + 1; // Increment test cases
             $display("[ TB ACTION] Master is going to READ...");
-            @(posedge clk);
-            m_rw    <= 1'b1; 
-            m_start <= 1'b1;
-            @(posedge clk); m_start <= 1'b0;
+            @(negedge clk);
+            m_rw    = 1'b1; 
+            m_start = 1'b1;
+            @(negedge clk); m_start = 1'b0;
 
             // Wait for Master to reach the internal ACK1 state (State 3)
             wait(dut.master_u0.state == 4'd3);
@@ -151,6 +153,7 @@ module tb_i2c_system_top;
             $display("  =======================================================\n");
 
             @(posedge m_ready); #100;
+            if (m_ack_err !== 0 || m_data_out !== test_data_pool) $fatal(1, "I2C read mismatch: expected %h, got %h", test_data_pool, m_data_out);
             $display(">>> [ COMPLETE] Master successfully read back Value: 0x%h\n", m_data_out);
             
             #500; 
@@ -173,6 +176,8 @@ module tb_i2c_system_top;
         end
         $display("=======================================================\n");
         
+        if (total_passed != 10 || total_failed != 0) $fatal(1, "I2C handshake failure");
+        $display("PASS: 5 I2C write/read pairs");
         $finish;
     end
 

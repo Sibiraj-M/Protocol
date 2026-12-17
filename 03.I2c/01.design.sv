@@ -1,5 +1,5 @@
-`include "i2c_master.sv"
-`include "i2c_slave.sv"
+`include "02.i2c_master.sv"
+`include "03.i2c_slave.sv"
 //`include "clk_divider.sv"
 module i2c_system_top #(
     parameter SYS_CLK_FREQ = 50_000_000,

@@ -8,38 +8,29 @@ Three small designs explore how data moves between hardware blocks. Start with t
 | --- | --- | --- |
 | [APB](01.APB) · Verilog | [Write and read tasks](01.APB/04.Testbench.v) exercise addresses `0xAA` through `0xAF`. | Compare the setup and access phases, then check the read data against the written word. |
 | [UART](02.UART) · Verilog | [Testbench](02.UART/UART_tb.v) sends `0x41` and `0x55` through the transmitter and receiver. | Follow the internal serial line `tx_temp`, then compare `data_out` with the input when `rdy` rises. |
-| [I²C](03.I2c) · SystemVerilog | [Testbench](03.I2c/04.tb.sv) runs five write/read cycles. | Inspect SDA during the acknowledgement bits in the [simulation log](03.I2c/output.txt). |
+| [I²C](03.I2c) · SystemVerilog | [Testbench](03.I2c/04.tb.sv) runs five write/read cycles. | Inspect SDA during the acknowledgement bits in the [simulation log](03.I2c/result.txt). |
 
-## Run the examples
+## Reproduce the checks
 
-Use Bash from the repository root. The APB and I²C top files include modules by shorter names. These commands create temporary copies under the expected names, leaving the original files unchanged.
-
-### APB and UART with Icarus Verilog
+From the repository root, use Bash, Verilator 5.054, Make and a C++ compiler.
 
 ```bash
-work=$(mktemp -d)
-cp 01.APB/02.Master_Apb.v "$work/master_apb.v"
-cp 01.APB/03.Slave_Apb.v "$work/slave_apb.v"
-iverilog -g2012 -I "$work" -s tb_Apb -o "$work/apb" 01.APB/01.Top_module.v 01.APB/04.Testbench.v &&
-  (cd "$work" && vvp apb)
-iverilog -g2012 -s uart_tb -o "$work/uart" 02.UART/*.v &&
-  (cd "$work" && vvp uart)
-echo "Waveform directory: $work"
+bash run.sh
 ```
 
-Open `OP.vcd` for APB or `dump.vcd` for UART in GTKWave. The [saved APB transcript](01.APB/05.Output) repeats address `0x20` in the write messages, which disagrees with the current stimulus. Use the bus waveform to check the actual write addresses.
+The [runner](run.sh) prints the temporary build directory. Each top module has its own subdirectory with a result log and VCD waveform. A data mismatch, timeout or missing PASS line fails the run.
 
-### I²C with Questa
+| Test | Passing result | Scope |
+| --- | --- | --- |
+| APB | [6 readbacks](01.APB/05.Output) | Six distinct addresses with fixed transaction spacing |
+| UART | [2 received bytes](02.UART/result.txt) | Internal loopback at the default clock settings |
+| I²C | [5 write/read pairs](03.I2c/result.txt) | One slave address, 10 address acknowledgements, write ACK errors and byte comparisons |
 
-```bash
-work=$(mktemp -d)
-cp 03.I2c/02.i2c_master.sv "$work/i2c_master.sv"
-cp 03.I2c/03.i2c_slave.sv "$work/i2c_slave.sv"
-cp 03.I2c/{01.design,04.tb}.sv "$work/"
-(cd "$work" && vlib work && vlog -sv 01.design.sv 04.tb.sv &&
-  vsim -c tb_i2c_system_top -do 'run -all; quit -f')
-```
+## Debugging the I²C write acknowledgement
 
-The saved run reports successful handshakes and one optimization warning. The test covers the transactions shown in the log.
+An early run stored the expected byte but raised the master's ACK error. The slave went idle immediately after pulling SDA low. That released the line before the master sampled it. The [slave state machine](03.I2c/03.i2c_slave.sv) now holds SDA low through the ninth clock high period and releases it on the falling edge. The [testbench](03.I2c/04.tb.sv) checks the error flag and the transferred byte independently of the address ACK count.
+
+The [older I²C transcript](03.I2c/output.txt) and APB screenshot are historical artifacts. The links in the results table point to fresh runs. These directed examples leave wait-state stress, UART framing errors and multi-device arbitration untested.
 
 [More verification examples](https://github.com/Sibiraj-M/SystemVerilog-Verification)
+
